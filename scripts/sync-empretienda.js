@@ -30,6 +30,18 @@ function precioParaJsonLd(precio) {
   return precio.replace("$", "").replace(/\./g, "").replace(",", ".");
 }
 
+// Precios de una página de producto: el primero es el de lista; el que sigue a "cuotas sin interés de" es la
+// cuota; cualquier otro es el precio con transferencia. Desde el 2/12/2026 Empretienda no muestra precio con
+// transferencia (Fernando sacó el 10% OFF): si vuelve a aparecer, el control final avisa que la página no lo muestra.
+function leerPrecios(pagina) {
+  const precios = pagina.match(PRICE_RE) || [];
+  const texto = pagina.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
+  const cuota = (texto.match(/cuotas sin inter(?:é|e|&eacute;)s de\s*(\$[0-9.]+,[0-9]{2})/i) || [])[1] || null;
+  const lista = precios[0] || null;
+  const transferencia = precios.find((p) => p !== lista && p !== cuota) || null;
+  return { lista, cuota, transferencia };
+}
+
 function formatThousands(n) {
   return Number(n).toLocaleString("es-AR");
 }
@@ -46,18 +58,18 @@ async function main() {
 
   const [realHtml, miniHtml] = await Promise.all([fetchText(URLS.realSize), fetchText(URLS.mini)]);
 
-  const realPrices = realHtml.match(PRICE_RE);
-  const miniPrices = miniHtml.match(PRICE_RE);
+  const realPrices = leerPrecios(realHtml);
+  const miniPrices = leerPrecios(miniHtml);
   const statsMatch = realHtml.match(STATS_RE);
   const mesMatch = realHtml.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").match(MES_ENVIO_RE);
 
-  if (!realPrices || realPrices.length < 3) throw new Error("No pude leer los 3 precios de la copa tamaño real en Empretienda (¿cambió el diseño de la página?)");
-  if (!miniPrices || miniPrices.length < 2) throw new Error("No pude leer los 2 precios de la mini copa en Empretienda (¿cambió el diseño de la página?)");
+  if (!realPrices.lista || !realPrices.cuota) throw new Error("No pude leer el precio y la cuota de la copa tamaño real en Empretienda (¿cambió el diseño de la página?)");
+  if (!miniPrices.lista) throw new Error("No pude leer el precio de la mini copa en Empretienda (¿cambió el diseño de la página?)");
   if (!statsMatch) throw new Error('No pude leer "años de experiencia / entregas" en Empretienda (¿cambió el texto?)');
 
   const fresh = {
-    realSize: { listPrice: realPrices[0], transferPrice: realPrices[1], installment: realPrices[2] },
-    mini: { listPrice: miniPrices[0], transferPrice: miniPrices[1] },
+    realSize: { listPrice: realPrices.lista, transferPrice: realPrices.transferencia, installment: realPrices.cuota },
+    mini: { listPrice: miniPrices.lista, transferPrice: miniPrices.transferencia },
     aniosExperiencia: statsMatch[1],
     entregas: "+" + formatThousands(statsMatch[2]),
     // Si Empretienda dejara de decir el mes, no se frena la actualización de precios: queda en el control final.
@@ -68,7 +80,7 @@ async function main() {
   let changed = false;
 
   function applyGlobalReplace(label, oldVal, newVal) {
-    if (oldVal === newVal) return;
+    if (oldVal === newVal || !oldVal || !newVal) return; // sin precio de un lado (p. ej. transferencia que ya no existe): nada que reemplazar
     if (!html.includes(oldVal)) {
       changes.push(`AVISO: no encontré "${oldVal}" (${label}) en index.html — no se pudo actualizar solo, revisar a mano.`);
       return;
@@ -150,6 +162,7 @@ async function main() {
     ["Años de experiencia (frase)", `${fresh.aniosExperiencia} años de experiencia`],
   ];
   for (const [label, valor] of debeEstar) {
+    if (!valor) continue; // precio que Empretienda hoy no muestra (transferencia)
     if (!html.includes(valor)) problemas.push(`${label}: la página no muestra "${valor}"`);
   }
   const statRe = new RegExp(
@@ -165,11 +178,12 @@ async function main() {
       else if (m[2] !== fresh.mesEnvio) problemas.push(`${label}: la página dice "${m[2]}" y Empretienda "${fresh.mesEnvio}"`);
     }
   }
-  const preciosValidos = new Set([...Object.values(fresh.realSize), ...Object.values(fresh.mini)]);
+  const preciosValidos = new Set([...Object.values(fresh.realSize), ...Object.values(fresh.mini)].filter(Boolean));
   const preciosDeMas = [...new Set(html.match(PRICE_RE) || [])].filter((p) => !preciosValidos.has(p));
   if (preciosDeMas.length) problemas.push(`La página muestra precios que no están en Empretienda: ${preciosDeMas.join(", ")}`);
 
-  if (changed) {
+  // El estado guarda siempre lo último que mostró Empretienda (también si dejó de mostrar el precio con transferencia)
+  if (changed || JSON.stringify([state.realSize, state.mini]) !== JSON.stringify([fresh.realSize, fresh.mini])) {
     state.realSize = fresh.realSize;
     state.mini = fresh.mini;
     state.aniosExperiencia = fresh.aniosExperiencia;

@@ -1,15 +1,15 @@
 {
   "realSize": {
     "listPrice": "$230.000,00",
-    "transferPrice": "$207.000,00",
+    "transferPrice": null,
     "installment": "$76.666,67"
   },
   "mini": {
     "listPrice": "$45.000,00",
-    "transferPrice": "$40.500,00"
+    "transferPrice": null
   },
   "aniosExperiencia": "24",
   "entregas": "+9.800",
-  "lastChecked": "2026-12-02T11:26:14.223Z",
-  "lastChanged": "2026-12-02T11:26:14.222Z"
+  "lastChecked": "2026-12-02T21:01:58.437Z",
+  "lastChanged": "2026-12-02T21:01:58.435Z"
 }
