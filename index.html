@@ -796,24 +796,34 @@ section { padding: var(--section-y) 0; }
   .navidad .hero::after { animation: nav-nieve 24s linear infinite; }
   @keyframes nav-nieve { to { background-position: 0 160px, 40px 280px, 100px 270px; } }
 }
-/* Árboles a los costados de la portada: se ve la mitad de cada uno, de fondo y detrás del texto */
-.nav-arboles { position: absolute; inset: 0; z-index: -1; pointer-events: none; --arbol: 112px; }
-.nav-arbol { position: absolute; bottom: 0; width: var(--arbol); aspect-ratio: 2 / 3; }
-.nav-arbol-izq { left: calc(var(--arbol) / -2); }
-.nav-arbol-der { right: calc(var(--arbol) / -2); }
+/* Árboles a los costados de la portada: se ve la mitad de cada uno, de fondo y detrás del texto.
+   PC: árbol ancho abajo en cada costado. Celular: árbol alto y finito que ocupa toda la altura de la portada. */
+.nav-arboles { position: absolute; inset: 0; z-index: -1; pointer-events: none; --arbol: 220px; }
+.nav-arbol { position: absolute; bottom: 0; container-type: size; }
+.nav-arbol-pc { width: var(--arbol); aspect-ratio: 2 / 3; }
+.nav-arbol-pc.nav-arbol-izq { left: calc(var(--arbol) / -2); }
+.nav-arbol-pc.nav-arbol-der { right: calc(var(--arbol) / -2); }
+.nav-arbol-cel { top: 26px; aspect-ratio: 200 / 840; }
+.nav-arbol-cel.nav-arbol-izq { left: 0; transform: translateX(-50%); }
+.nav-arbol-cel.nav-arbol-der { right: 0; transform: translateX(50%); }
 .nav-arbol-img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgb(15 58 44 / .22)); }
 .nav-arbol-der .nav-arbol-img { transform: scaleX(-1); }
+@media (max-width: 719px) { .nav-arbol-pc { display: none; } }
+@media (min-width: 720px) { .nav-arbol-cel { display: none; } }
+@media (min-width: 1100px) { .nav-arboles { --arbol: clamp(260px, calc(100vw - 960px), 420px); } }
 .nav-adorno { position: absolute; display: block; transform-origin: 50% 0; }
-.nav-adorno::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: calc(var(--arbol) * .035); background: #B8892B; }
+.nav-adorno::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: 3.5cqw; background: #B8892B; }
 .nav-adorno img { display: block; width: 100%; height: 100%; }
-.nav-adorno-copa { width: calc(var(--arbol) * .07); height: calc(var(--arbol) * .145); margin-left: calc(var(--arbol) * -.035); filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+.nav-adorno-copa { width: 7cqw; height: 14.5cqw; margin-left: -3.5cqw; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
 .nav-adorno-copa img { object-fit: contain; }
-.nav-adorno-logo { width: calc(var(--arbol) * .095); height: calc(var(--arbol) * .095); margin-left: calc(var(--arbol) * -.0475); padding: 1.5px; border-radius: 50%; background: linear-gradient(135deg, #FFF1C1, #CFA54C 40%, #8A5A11 75%, #CFA54C); box-shadow: 0 3px 6px rgb(40 6 16 / .35); }
+.nav-adorno-logo { width: 9.5cqw; height: 9.5cqw; margin-left: -4.75cqw; padding: 1.5px; border-radius: 50%; background: linear-gradient(135deg, #FFF1C1, #CFA54C 40%, #8A5A11 75%, #CFA54C); box-shadow: 0 3px 6px rgb(40 6 16 / .35); }
+/* En el árbol del celular los adornos van más grandes para que se luzcan */
+.nav-arbol-cel .nav-adorno-copa { width: 10.5cqw; height: 22cqw; margin-left: -5.25cqw; }
+.nav-arbol-cel .nav-adorno-logo { width: 14cqw; height: 14cqw; margin-left: -7cqw; }
+.nav-arbol-cel .nav-adorno::before { height: 5cqw; }
 .nav-adorno-logo img { border-radius: 50%; object-fit: cover; }
 .nav-adorno-logo i { position: absolute; inset: 1.5px; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .6) 0 9%, rgb(255 255 255 / 0) 32%), radial-gradient(circle at 50% 45%, rgb(0 0 0 / 0) 55%, rgb(40 0 12 / .38) 100%); }
 .nav-adorno-logo::after { content: ""; position: absolute; left: 50%; top: -3px; width: 32%; height: 4px; margin-left: -16%; border-radius: 1.5px 1.5px .5px .5px; background: linear-gradient(90deg, #8A5A11, #F1D98E 55%, #B8892B); }
-@media (min-width: 720px) { .nav-arboles { --arbol: 220px; } }
-@media (min-width: 1100px) { .nav-arboles { --arbol: clamp(260px, calc(100vw - 960px), 420px); } }
 @media (prefers-reduced-motion: no-preference) {
   .nav-adorno { animation: nav-hamaca 4.2s ease-in-out infinite; }
   @keyframes nav-hamaca { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
@@ -1408,25 +1418,32 @@ section { padding: var(--section-y) 0; }
   // Dibujo en media/navidad-arbol.svg (lo genera copas-herramientas/navidad/generar-arbol.js); adornos: mini copas y el logo. Se arman acá para no cargar nada el resto del año.
   var portada = document.querySelector(".hero");
   if (portada) {
-    // adornos: [x, y] dentro del árbol (de 0 a 200 y de 0 a 300), del lado que se ve
-    var copas = [[124, 104], [108, 150], [150, 186], [134, 232]], logos = [[112, 66], [140, 148], [118, 196], [164, 238]];
+    // Dos versiones: "pc" (ancha, 4 pisos) y "cel" (alta y finita, 7 pisos, ocupa toda la altura de la portada).
+    // Adornos: [x, y] dentro del dibujo (x de 0 a 200, y de 0 al alto), del lado que se ve. La imagen que no se usa no se descarga (lazy + oculta).
+    var VERSIONES = {
+      pc: { src: "media/navidad-arbol.svg", alto: 300, copas: [[124, 104], [108, 150], [150, 186], [134, 232]], logos: [[112, 66], [140, 148], [118, 196], [164, 238]] },
+      cel: { src: "media/navidad-arbol-alto.svg", alto: 840, copas: [[113, 189], [120, 389], [106, 533], [127, 589], [108, 733]], logos: [[117, 289], [105, 433], [124, 489], [107, 633], [130, 689]] }
+    };
     var logo = (document.querySelector(".brand img, header img") || {}).src;
     var arboles = document.createElement("div"); arboles.className = "nav-arboles"; arboles.setAttribute("aria-hidden", "true");
-    ["izq", "der"].forEach(function (lado) {
-      var a = document.createElement("div"); a.className = "nav-arbol nav-arbol-" + lado;
-      var dibujo = document.createElement("img"); dibujo.className = "nav-arbol-img"; dibujo.src = "media/navidad-arbol.svg"; dibujo.alt = ""; dibujo.decoding = "async"; a.appendChild(dibujo);
-      var poner = function (lista, clase, src) {
-        lista.forEach(function (p, i) {
-          var x = lado === "izq" ? p[0] : 200 - p[0], el = document.createElement("span");
-          el.className = "nav-adorno " + clase; el.style.left = x / 2 + "%"; el.style.top = p[1] / 3 + "%"; el.style.animationDelay = -(i * 1.7) + "s";
-          if (src) { var im = document.createElement("img"); im.src = src; im.alt = ""; im.decoding = "async"; el.appendChild(im); }
-          if (clase === "nav-adorno-logo") el.appendChild(document.createElement("i")); // brillo de bola
-          a.appendChild(el);
-        });
-      };
-      poner(copas, "nav-adorno-copa", "media/navidad-mini-copa.webp");
-      if (logo) poner(logos, "nav-adorno-logo", logo);
-      arboles.appendChild(a);
+    Object.keys(VERSIONES).forEach(function (v) {
+      var V = VERSIONES[v];
+      ["izq", "der"].forEach(function (lado) {
+        var a = document.createElement("div"); a.className = "nav-arbol nav-arbol-" + v + " nav-arbol-" + lado;
+        var dibujo = document.createElement("img"); dibujo.className = "nav-arbol-img"; dibujo.src = V.src; dibujo.alt = ""; dibujo.loading = "lazy"; dibujo.decoding = "async"; a.appendChild(dibujo);
+        var poner = function (lista, clase, src) {
+          lista.forEach(function (p, i) {
+            var x = lado === "izq" ? p[0] : 200 - p[0], el = document.createElement("span");
+            el.className = "nav-adorno " + clase; el.style.left = x / 2 + "%"; el.style.top = (p[1] / V.alto * 100).toFixed(2) + "%"; el.style.animationDelay = -(i * 1.7) + "s";
+            var im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; el.appendChild(im);
+            if (clase === "nav-adorno-logo") el.appendChild(document.createElement("i")); // brillo de bola
+            a.appendChild(el);
+          });
+        };
+        poner(V.copas, "nav-adorno-copa", "media/navidad-mini-copa.webp");
+        if (logo) poner(V.logos, "nav-adorno-logo", logo);
+        arboles.appendChild(a);
+      });
     });
     portada.appendChild(arboles);
   }
