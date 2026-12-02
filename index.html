@@ -799,7 +799,8 @@ section { padding: var(--section-y) 0; }
 /* Árboles a los costados de la portada: se ve la mitad de cada uno, de fondo y detrás del texto.
    PC: árbol ancho abajo en cada costado. Celular: árbol alto y finito que ocupa toda la altura de la portada. */
 .nav-arboles { position: absolute; inset: 0; z-index: -1; pointer-events: none; --arbol: 220px; }
-.nav-arbol { position: absolute; bottom: 0; container-type: size; }
+.nav-arbol { position: absolute; bottom: 0; container-type: size; opacity: 0; transition: opacity .6s ease; }
+.nav-arbol.cargado { opacity: 1; }
 .nav-arbol-pc { width: var(--arbol); aspect-ratio: 2 / 3; }
 .nav-arbol-pc.nav-arbol-izq { left: calc(var(--arbol) / -2); }
 .nav-arbol-pc.nav-arbol-der { right: calc(var(--arbol) / -2); }
@@ -808,8 +809,6 @@ section { padding: var(--section-y) 0; }
 .nav-arbol-cel.nav-arbol-der { right: 0; transform: translateX(50%); }
 .nav-arbol-img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgb(15 58 44 / .22)); }
 .nav-arbol-der .nav-arbol-img { transform: scaleX(-1); }
-@media (max-width: 719px) { .nav-arbol-pc { display: none; } }
-@media (min-width: 720px) { .nav-arbol-cel { display: none; } }
 @media (min-width: 1100px) { .nav-arboles { --arbol: clamp(260px, calc(100vw - 960px), 420px); } }
 .nav-adorno { position: absolute; display: block; transform-origin: 50% 0; }
 .nav-adorno::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: 3.5cqw; background: #B8892B; }
@@ -1426,16 +1425,21 @@ section { padding: var(--section-y) 0; }
     };
     var logo = (document.querySelector(".brand img, header img") || {}).src;
     var arboles = document.createElement("div"); arboles.className = "nav-arboles"; arboles.setAttribute("aria-hidden", "true");
-    Object.keys(VERSIONES).forEach(function (v) {
-      var V = VERSIONES[v];
+    // Se arma solo la versión de esta pantalla (y se rearma si cambia el ancho). Cada árbol aparece recién cuando
+    // su dibujo terminó de cargar, así nunca se ven los adornos sueltos.
+    var pantallaPC = window.matchMedia("(min-width: 720px)");
+    var armarArboles = function () {
+      arboles.textContent = "";
+      var v = pantallaPC.matches ? "pc" : "cel", V = VERSIONES[v];
       ["izq", "der"].forEach(function (lado) {
         var a = document.createElement("div"); a.className = "nav-arbol nav-arbol-" + v + " nav-arbol-" + lado;
-        var dibujo = document.createElement("img"); dibujo.className = "nav-arbol-img"; dibujo.src = V.src; dibujo.alt = ""; dibujo.loading = "lazy"; dibujo.decoding = "async"; a.appendChild(dibujo);
+        var dibujo = document.createElement("img"); dibujo.className = "nav-arbol-img"; dibujo.src = V.src; dibujo.alt = ""; dibujo.decoding = "async"; a.appendChild(dibujo);
+        var listo = function () { a.classList.add("cargado"); }; if (dibujo.complete && dibujo.naturalWidth) listo(); else dibujo.addEventListener("load", listo);
         var poner = function (lista, clase, src) {
           lista.forEach(function (p, i) {
             var x = lado === "izq" ? p[0] : 200 - p[0], el = document.createElement("span");
             el.className = "nav-adorno " + clase; el.style.left = x / 2 + "%"; el.style.top = (p[1] / V.alto * 100).toFixed(2) + "%"; el.style.animationDelay = -(i * 1.7) + "s";
-            var im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; el.appendChild(im);
+            var im = document.createElement("img"); im.src = src; im.alt = ""; im.decoding = "async"; el.appendChild(im);
             if (clase === "nav-adorno-logo") el.appendChild(document.createElement("i")); // brillo de bola
             a.appendChild(el);
           });
@@ -1444,7 +1448,9 @@ section { padding: var(--section-y) 0; }
         if (logo) poner(V.logos, "nav-adorno-logo", logo);
         arboles.appendChild(a);
       });
-    });
+    };
+    armarArboles();
+    if (pantallaPC.addEventListener) pantallaPC.addEventListener("change", armarArboles);
     portada.appendChild(arboles);
   }
 
