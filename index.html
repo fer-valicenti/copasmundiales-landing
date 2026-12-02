@@ -627,8 +627,10 @@ section { padding: var(--section-y) 0; }
   }
 }
 
-/* ---------- Black Friday: entrada que se raspa ---------- */
-/* Todo empieza oculto (atributo hidden); el script lo muestra solo dentro de las fechas configuradas. */
+/* ---------- Navidad: caja de regalo que se abre (cupón) + decoración de temporada ---------- */
+/* Todo se prende y se apaga solo por fecha (ver PROMO en el script). El cupón empieza oculto (hidden) y la
+   decoración vive bajo html.navidad, que el script pone solo dentro de las fechas. Fuera de fecha la página
+   queda exactamente como el resto del año. Nada de la decoración pasa por encima de las fotos de la copa. */
 .bf-pildora {
   position: fixed; left: 14px; bottom: 14px; z-index: 60;
   display: inline-flex; align-items: center; gap: 8px; height: 52px; padding: 0 18px 0 14px;
@@ -646,69 +648,217 @@ section { padding: var(--section-y) 0; }
   .bf-pildora::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / .28) 50%, transparent 70%); transform: translateX(-120%); animation: bf-brillo 4.5s ease-in-out 1.5s infinite; }
   @keyframes bf-brillo { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
 }
-.bf-fondo { position: fixed; inset: 0; z-index: 200; background: rgb(20 6 10 / .55); opacity: 0; }
+/* Panel "Tu regalo de Navidad" (diseño de Fernando): noche bordó, nieve dorada que cae, caja que se abre y cupón crema */
+.bf-hoja { --nv-display: "Archivo Black", var(--font-inter); --nv-oro: #F0D36A; --nv-crema: #FBF3DC; --nv-vino: #8C1C33; --nv-noche: #3A0D17; }
+.bf-fondo { position: fixed; inset: 0; z-index: 200; background: rgb(58 13 23 / .6); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); opacity: 0; }
 .bf-fondo[hidden] { display: none; }
 .bf-hoja {
-  position: fixed; left: 0; right: 0; bottom: 0; z-index: 201;
-  max-height: 92vh; overflow-y: auto; overscroll-behavior: contain;
-  padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0;
-  background: linear-gradient(180deg, #FFFDF7 0%, #FCF3D9 100%); color: var(--ink); text-align: center;
-  box-shadow: 0 -16px 40px rgb(20 6 10 / .25); transform: translateY(100%);
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 201; isolation: isolate; margin: 0 auto; max-width: 448px;
+  max-height: 94vh; max-height: 94dvh; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain;
+  padding: 40px 24px calc(32px + env(safe-area-inset-bottom)); border-radius: 32px 32px 0 0;
+  background: radial-gradient(120% 80% at 50% 0%, #8C1C33, #2E0A12); color: var(--nv-crema); text-align: center;
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / .45); transform: translateY(100%);
 }
 .bf-hoja[hidden] { display: none; }
+.bf-hoja > :not(.nv-nieve) { position: relative; }
 .bf-fondo.on { opacity: 1; }
 .bf-hoja.on { transform: none; }
+/* Nieve: puntitos dorados que caen (los pone el script) */
+.nv-nieve { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nv-nieve i { position: absolute; top: 0; width: 4px; height: 4px; border-radius: 50%; background: rgb(240 211 106 / .5); transform: translateY(-10vh); }
 @media (prefers-reduced-motion: no-preference) {
   .bf-fondo { transition: opacity .3s ease; }
-  .bf-hoja { transition: transform .38s cubic-bezier(.2, .8, .2, 1); }
+  .bf-hoja { transition: transform .38s cubic-bezier(.2, .8, .2, 1), opacity .38s ease; }
+  .nv-nieve i { animation: nv-cae 10s linear infinite; }
+  @keyframes nv-cae { from { transform: translateY(-10vh); } to { transform: translateY(110vh); } }
 }
 @media (min-width: 640px) {
-  .bf-hoja { left: 50%; right: auto; bottom: auto; top: 50%; width: 440px; border-radius: 24px; padding-bottom: 26px; transform: translate(-50%, -46%); opacity: 0; }
+  .bf-hoja { left: 50%; right: auto; bottom: auto; top: 50%; width: 448px; border-radius: 32px; padding-bottom: 32px; transform: translate(-50%, -46%); opacity: 0; }
   .bf-hoja.on { transform: translate(-50%, -50%); opacity: 1; }
   .bf-pildora { left: 20px; bottom: 28px; }
 }
 .bf-abierto .intl-note { display: none; }
-.bf-cerrar { position: absolute; top: 10px; right: 10px; width: 36px; height: 36px; border: 0; border-radius: 50%; background: rgb(30 18 21 / .06); color: var(--ink); font: 400 24px/1 var(--font-inter); cursor: pointer; }
-.bf-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--gold-deep); }
-.bf-titulo { margin-top: 6px; font-size: clamp(28px, 8vw, 34px); font-weight: 900; line-height: 1.05; letter-spacing: -0.03em; text-transform: uppercase; }
-.bf-titulo span { background-image: var(--gradient-gold); -webkit-background-clip: text; background-clip: text; color: transparent; }
-.bf-sub { margin: 8px auto 0; max-width: 320px; font-size: 15px; line-height: 1.4; color: var(--muted); }
-/* La entrada */
-.bf-ticket {
-  position: relative; display: grid; grid-template-columns: 1fr 62px; margin: 18px auto 0; max-width: 380px;
-  border-radius: 18px; overflow: hidden; color: #fff; text-align: left;
-  background: radial-gradient(120% 90% at 20% 0%, #B5164A 0%, #8E0C33 45%, #5E0620 100%);
-  box-shadow: 0 14px 30px rgb(94 6 32 / .35), inset 0 0 0 1px rgb(226 188 98 / .45);
+.bf-hoja .bf-cerrar { position: absolute; top: 16px; right: 16px; z-index: 2; display: grid; place-items: center; width: 40px; height: 40px; border: 0; border-radius: 50%; background: rgb(251 243 220 / .1); color: var(--nv-crema); font: 400 22px/1 var(--font-inter); cursor: pointer; }
+.bf-cerrar:hover { background: rgb(251 243 220 / .2); }
+.bf-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: .3em; text-transform: uppercase; color: var(--nv-oro); }
+.bf-titulo { margin-top: 12px; font: 400 36px/1 var(--nv-display); letter-spacing: 0; text-transform: uppercase; color: var(--nv-crema); }
+.nv-oro-texto, .bf-titulo span { background-image: linear-gradient(135deg, #F9E48F, #E0A93C); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.bf-sub { margin: 12px auto 0; max-width: 320px; font-size: 16px; line-height: 1.5; color: rgb(251 243 220 / .8); }
+
+/* Escena: la caja y la tarjeta ocupan el mismo lugar; al abrir vuela la tapa, se va la caja y aparece la tarjeta */
+.nv-escena { display: grid; justify-items: center; align-items: start; min-height: 224px; margin-top: 48px; }
+.nv-escena > * { grid-area: 1 / 1; }
+.nv-caja { position: relative; display: block; width: 208px; height: 176px; border: 0; padding: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.nv-tapa { position: absolute; left: 0; right: 0; top: 0; z-index: 2; height: 48px; }
+.nv-tapa-cara {
+  position: absolute; inset: 0; border-radius: 8px; box-shadow: 0 10px 15px -3px rgb(0 0 0 / .25), 0 4px 6px -4px rgb(0 0 0 / .2);
+  background: linear-gradient(135deg, #F9E48F, #E0A93C) center / 32px 100% no-repeat, var(--nv-vino);
 }
-.bf-ticket-main { padding: 16px 14px 14px 18px; min-width: 0; }
-.bf-ticket-top { font-size: 10.5px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #E2BC62; }
-.bf-ticket-off { margin-top: 2px; font-size: 40px; font-weight: 900; line-height: 1; letter-spacing: -0.04em; color: var(--brand-butter); }
-.bf-ticket-off small { font-size: 18px; letter-spacing: -0.01em; }
-.bf-raspar { position: relative; margin-top: 12px; height: 62px; border-radius: 12px; background: #FFF8E2; display: grid; place-items: center; overflow: hidden; }
-.bf-codigo { font: 900 24px/1 var(--font-inter); letter-spacing: .08em; color: var(--brand-bordo); }
-.bf-lienzo { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
-.bf-lienzo.fuera { opacity: 0; pointer-events: none; }
-@media (prefers-reduced-motion: no-preference) { .bf-lienzo { transition: opacity .5s ease; } }
-.bf-ticket-pie { margin-top: 10px; font-size: 11.5px; color: rgb(255 255 255 / .78); }
-.bf-ticket-talon {
-  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 8px; padding: 14px 0;
-  border-left: 2px dashed rgb(226 188 98 / .55); writing-mode: vertical-rl; font-size: 10.5px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #E2BC62;
+.nv-lazos { position: absolute; left: 50%; top: -36px; display: flex; gap: 4px; transform: translateX(-50%); }
+.nv-lazos b { display: block; width: 40px; height: 32px; border: 6px solid var(--nv-oro); border-radius: 50%; transform: rotate(-25deg); }
+.nv-lazos b + b { transform: rotate(25deg); }
+.nv-frente {
+  position: absolute; left: 12px; right: 12px; top: 44px; bottom: 0; z-index: 1; overflow: hidden; border-radius: 0 0 12px 12px;
+  background: linear-gradient(135deg, #F9E48F, #E0A93C) center / 32px 100% no-repeat, radial-gradient(rgb(240 211 106 / .35) 1.5px, transparent 1.5px) 0 0 / 16px 16px, var(--nv-vino);
+  box-shadow: 0 25px 50px -12px rgb(0 0 0 / .5);
 }
-.bf-ticket-talon::before, .bf-ticket-talon::after { content: ""; position: absolute; left: -11px; width: 20px; height: 20px; border-radius: 50%; background: #FEF9EC; }
-.bf-ticket-talon::before { top: -10px; } .bf-ticket-talon::after { bottom: -10px; }
-.bf-barras { width: 30px; flex: 1; min-height: 40px; max-height: 70px; background: repeating-linear-gradient(0deg, #E2BC62 0 2px, transparent 2px 4px, #E2BC62 4px 5px, transparent 5px 8px); }
-.bf-mostrar { margin-top: 12px; border: 0; background: none; color: var(--muted); font: 500 13px/1.4 var(--font-inter); text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
-.bf-mostrar[hidden], .bf-acciones[hidden] { display: none; }
-.bf-acciones { margin-top: 16px; }
-.bf-acciones .actions { justify-content: center; gap: 10px; }
-.bf-ayuda { margin: 12px auto 0; max-width: 330px; font-size: 13px; line-height: 1.45; color: var(--muted); }
-.bf-cuenta { margin-top: 14px; font-size: 13px; font-weight: 600; color: var(--brand-bordo); font-variant-numeric: tabular-nums; }
+.nv-tarjeta { width: 100%; max-width: 320px; padding: 4px; border-radius: 16px; background: var(--nv-crema); box-shadow: 0 20px 60px -15px rgb(240 211 106 / .55); visibility: hidden; opacity: 0; }
+.nv-tarjeta-in { padding: 20px; border: 2px dashed var(--nv-oro); border-radius: 12px; color: var(--nv-vino); }
+.nv-tarjeta-top { font-size: 11px; font-weight: 700; letter-spacing: .25em; text-transform: uppercase; color: rgb(140 28 51 / .6); }
+.nv-tarjeta-off { margin-top: 4px; font: 400 60px/1 var(--nv-display); letter-spacing: 0; }
+.nv-tarjeta-off small { margin-left: 4px; font-size: 24px; }
+.bf-codigo { display: block; width: 100%; margin-top: 16px; padding: 12px 8px; border: 0; border-radius: 8px; background: rgb(140 28 51 / .05); color: var(--nv-vino); font: 400 24px/1.2 var(--nv-display); letter-spacing: .1em; cursor: pointer; }
+.bf-codigo:hover { background: rgb(140 28 51 / .1); }
+.nv-tarjeta-pie { margin-top: 12px; font-size: 12px; color: rgb(140 28 51 / .6); }
+.nv-escena.abierta .nv-caja { visibility: hidden; pointer-events: none; }
+.nv-escena.abierta .nv-tarjeta { visibility: visible; opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .nv-escena:not(.abierta) .nv-caja { animation: nv-mover 1.6s ease-in-out infinite; }
+  @keyframes nv-mover { 0%, 100% { rotate: 0deg; } 20% { rotate: -4deg; } 40% { rotate: 4deg; } 60% { rotate: -2deg; } }
+  /* Al tocarla: vuela la tapa con el moño, la caja se hunde y aparece la tarjeta con un salto */
+  .nv-escena.abierta.anima .nv-caja { visibility: visible; animation: nv-chau 0s linear 1.1s forwards; }
+  @keyframes nv-chau { to { visibility: hidden; } }
+  .nv-escena.abierta.anima .nv-tapa { animation: nv-tapa .7s cubic-bezier(.3, .7, .3, 1) both; }
+  @keyframes nv-tapa { to { transform: translateY(-96px) rotate(-18deg); opacity: 0; } }
+  .nv-escena.abierta.anima .nv-frente { animation: nv-baja .45s ease-in .35s both; }
+  @keyframes nv-baja { to { transform: translateY(24px) scale(.92); opacity: 0; } }
+  .nv-escena.abierta.anima .nv-tarjeta { animation: nv-pop .6s cubic-bezier(.2, 1.4, .4, 1) .5s both; }
+  @keyframes nv-pop { from { opacity: 0; transform: translateY(24px) scale(.9); } to { opacity: 1; transform: none; } }
+}
+
+/* Botones: dorado y con borde */
+.nv-botones { display: flex; flex-direction: column; gap: 12px; margin-top: 24px; }
+.nv-btn-oro, .nv-btn-borde { flex: 1; display: inline-flex; align-items: center; justify-content: center; min-height: 56px; padding: 0 20px; border-radius: var(--radius-pill); font: 700 16px/1.2 var(--font-inter); text-decoration: none; cursor: pointer; }
+.nv-btn-oro { border: 0; background-image: linear-gradient(135deg, #F9E48F, #E0A93C); color: var(--nv-noche); box-shadow: 0 20px 60px -15px rgb(240 211 106 / .55); }
+.nv-btn-borde { border: 1px solid rgb(251 243 220 / .4); background: none; color: var(--nv-crema); font-weight: 600; }
+.nv-btn-borde:hover { background: rgb(251 243 220 / .1); }
+.nv-botones[hidden], .bf-acciones[hidden], .bf-llega[hidden] { display: none; }
+@media (min-width: 640px) { .nv-botones { flex-direction: row; } }
+.bf-ayuda { margin: 16px auto 0; max-width: 340px; font-size: 14px; line-height: 1.45; color: rgb(251 243 220 / .7); }
+/* Cuenta regresiva en cajitas */
+.nv-reloj { margin-top: 24px; padding: 16px; border-radius: 16px; background: rgb(251 243 220 / .05); }
+.nv-reloj-tit { font-size: 12px; letter-spacing: .1em; text-transform: uppercase; color: var(--nv-oro); }
+.bf-cuenta { display: flex; justify-content: center; gap: 8px; margin-top: 8px; }
+.bf-cuenta > span { width: 56px; padding: 8px 0; border-radius: 8px; background: rgb(58 13 23 / .6); }
+.bf-cuenta b { display: block; font: 400 20px/1.4 var(--nv-display); font-variant-numeric: tabular-nums; }
+.bf-cuenta small { display: block; font-size: 10px; color: rgb(251 243 220 / .6); }
+.bf-llega { margin-top: 12px; font-size: 12px; line-height: 1.45; color: rgb(251 243 220 / .7); }
+/* Pantallas bajitas (iPhone SE y parecidos): todo un poco más compacto para que entre sin desplazar */
+@media (max-height: 740px) {
+  .bf-hoja { padding-top: 28px; padding-bottom: calc(20px + env(safe-area-inset-bottom)); }
+  .bf-titulo { margin-top: 8px; font-size: 30px; }
+  .bf-sub { margin-top: 8px; font-size: 15px; }
+  .nv-escena { margin-top: 40px; min-height: 196px; }
+  .nv-caja { transform: scale(.88); transform-origin: 50% 0; }
+  .nv-tarjeta-in { padding: 14px 16px; }
+  .nv-tarjeta-off { font-size: 50px; }
+  .nv-botones, .nv-reloj { margin-top: 16px; }
+  .nv-btn-oro, .nv-btn-borde { min-height: 50px; }
+  .nv-reloj { padding: 12px; }
+}
 /* Precio con cupón dentro de los recuadros de precio (lo agrega el script, no está en el HTML) */
 .price-row.bf-fila strong { color: var(--brand-bordo); }
 .price-row.bf-fila span:first-child { color: var(--brand-bordo); font-weight: 600; }
 .mini-prices .bf-precio { flex-basis: 100%; font-size: 15px; font-weight: 600; color: var(--brand-bordo); }
 .bf-precio button, .bf-fila button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+/* Botón con forma de cupón debajo de los precios */
+.bf-precio-aparte { margin-top: 4px; }
+.bf-precio .nv-cupon-btn, .nv-cupon-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 9px 16px 9px 12px; border-radius: var(--radius-pill);
+  border: 1.5px dashed rgb(148 12 52 / .55); background: #FFF8E2; color: var(--brand-bordo);
+  font: 600 14px/1.2 var(--font-inter); letter-spacing: -0.005em; text-decoration: none; cursor: pointer; transition: background .15s, transform .15s;
+}
+.nv-cupon-btn:hover { background: #FCEFC4; }
+.nv-cupon-btn:active { transform: scale(.98); }
+.nv-cupon-btn svg { width: 18px; height: 18px; flex: none; }
 .announce .bf-anuncio { border: 0; padding: 0; background: none; color: inherit; font: inherit; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; text-decoration-color: rgb(252 244 140 / .7); }
+
+/* ---- Decoración de Navidad (solo con html.navidad) */
+.nav-llega[hidden], .nav-final[hidden] { display: none; }
+/* Franja de arriba con chispitas doradas */
+.navidad .announce {
+  background-image: radial-gradient(circle, rgb(252 244 140 / .6) 0 1px, transparent 1.7px), radial-gradient(circle, rgb(226 188 98 / .5) 0 1.3px, transparent 2px);
+  background-size: 47px 19px, 71px 29px; background-position: 6px 4px, 29px 9px;
+}
+/* Portada: guirnalda arriba y nieve dorada que cae despacio (la portada no tiene fotos de la copa) */
+.navidad .hero { position: relative; overflow: hidden; isolation: isolate; }
+.navidad .hero .container { padding-top: 14px; }
+.navidad .hero::before, .navidad #productos::before {
+  content: ""; position: absolute; left: 0; right: 0; top: 0; height: 30px; z-index: -1; pointer-events: none;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'%3E%3Cpath d='M0 3Q30 21 60 3Q90 21 120 3' fill='none' stroke='%23B8892B' stroke-width='1.4'/%3E%3Cpath d='M30 12v5M90 12v5M60 3v3' stroke='%23B8892B' stroke-width='1'/%3E%3Ccircle cx='30' cy='21.5' r='4.6' fill='%23940C34'/%3E%3Ccircle cx='28.6' cy='20.2' r='1.3' fill='%23fff' fill-opacity='.55'/%3E%3Ccircle cx='90' cy='21.5' r='4.6' fill='%23CFA54C'/%3E%3Ccircle cx='88.6' cy='20.2' r='1.3' fill='%23fff' fill-opacity='.6'/%3E%3Cpath d='M60 6.2l1.2 2.6 2.8.3-2.1 1.9.6 2.8-2.5-1.4-2.5 1.4.6-2.8-2.1-1.9 2.8-.3z' fill='%23CFA54C'/%3E%3C/svg%3E") repeat-x 0 0 / 120px 30px;
+}
+.navidad .hero::after {
+  content: ""; position: absolute; inset: 0; z-index: -2; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(circle, #CFA54C 0 1.4px, transparent 2px), radial-gradient(circle, #E2BC62 0 1px, transparent 1.6px), radial-gradient(circle, #B8892B 0 1.8px, transparent 2.4px);
+  background-size: 140px 160px, 90px 110px, 230px 250px; background-position: 0 0, 40px 60px, 100px 20px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navidad .hero::after { animation: nav-nieve 24s linear infinite; }
+  @keyframes nav-nieve { to { background-position: 0 160px, 40px 280px, 100px 270px; } }
+}
+/* Árboles a los costados de la portada: se ve la mitad de cada uno, de fondo y detrás del texto.
+   PC: árbol ancho abajo en cada costado. Celular: árbol alto y finito que ocupa toda la altura de la portada. */
+.nav-arboles { position: absolute; inset: 0; z-index: -1; pointer-events: none; --arbol: 220px; }
+.nav-arbol { position: absolute; bottom: 0; container-type: size; }
+.nav-arbol-pc { width: var(--arbol); aspect-ratio: 2 / 3; }
+.nav-arbol-pc.nav-arbol-izq { left: calc(var(--arbol) / -2); }
+.nav-arbol-pc.nav-arbol-der { right: calc(var(--arbol) / -2); }
+.nav-arbol-cel { top: 26px; aspect-ratio: 200 / 840; }
+.nav-arbol-cel.nav-arbol-izq { left: 0; transform: translateX(-50%); }
+.nav-arbol-cel.nav-arbol-der { right: 0; transform: translateX(50%); }
+.nav-arbol-img { display: block; width: 100%; height: 100%; filter: drop-shadow(0 10px 18px rgb(15 58 44 / .22)); }
+.nav-arbol-der .nav-arbol-img { transform: scaleX(-1); }
+@media (max-width: 719px) { .nav-arbol-pc { display: none; } }
+@media (min-width: 720px) { .nav-arbol-cel { display: none; } }
+@media (min-width: 1100px) { .nav-arboles { --arbol: clamp(260px, calc(100vw - 960px), 420px); } }
+.nav-adorno { position: absolute; display: block; transform-origin: 50% 0; }
+.nav-adorno::before { content: ""; position: absolute; left: 50%; bottom: 100%; width: 1px; height: 3.5cqw; background: #B8892B; }
+.nav-adorno img { display: block; width: 100%; height: 100%; }
+.nav-adorno-copa { width: 7cqw; height: 14.5cqw; margin-left: -3.5cqw; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+.nav-adorno-copa img { object-fit: contain; }
+.nav-adorno-logo { width: 9.5cqw; height: 9.5cqw; margin-left: -4.75cqw; padding: 1.5px; border-radius: 50%; background: linear-gradient(135deg, #FFF1C1, #CFA54C 40%, #8A5A11 75%, #CFA54C); box-shadow: 0 3px 6px rgb(40 6 16 / .35); }
+/* En el árbol del celular los adornos van más grandes para que se luzcan */
+.nav-arbol-cel .nav-adorno-copa { width: 10.5cqw; height: 22cqw; margin-left: -5.25cqw; }
+.nav-arbol-cel .nav-adorno-logo { width: 14cqw; height: 14cqw; margin-left: -7cqw; }
+.nav-arbol-cel .nav-adorno::before { height: 5cqw; }
+.nav-adorno-logo img { border-radius: 50%; object-fit: cover; }
+.nav-adorno-logo i { position: absolute; inset: 1.5px; border-radius: 50%; background: radial-gradient(circle at 32% 26%, rgb(255 255 255 / .6) 0 9%, rgb(255 255 255 / 0) 32%), radial-gradient(circle at 50% 45%, rgb(0 0 0 / 0) 55%, rgb(40 0 12 / .38) 100%); }
+.nav-adorno-logo::after { content: ""; position: absolute; left: 50%; top: -3px; width: 32%; height: 4px; margin-left: -16%; border-radius: 1.5px 1.5px .5px .5px; background: linear-gradient(90deg, #8A5A11, #F1D98E 55%, #B8892B); }
+@media (prefers-reduced-motion: no-preference) {
+  .nav-adorno { animation: nav-hamaca 4.2s ease-in-out infinite; }
+  @keyframes nav-hamaca { 0%, 100% { rotate: -4deg; } 50% { rotate: 4deg; } }
+}
+/* Aviso con cuenta regresiva para que llegue en Navidad (debajo de los botones de la portada) */
+.nav-llega {
+  display: inline-flex; align-items: center; gap: 8px; margin-top: 22px; padding: 8px 14px; border-radius: var(--radius-pill);
+  background: var(--tint); color: var(--brand-bordo); font-size: 13.5px; font-weight: 500; line-height: 1.3;
+  box-shadow: inset 0 0 0 1px rgb(184 137 43 / .4);
+}
+.nav-llega svg { width: 18px; height: 18px; flex: none; }
+.nav-llega strong { font-weight: 700; font-variant-numeric: tabular-nums; }
+/* Productos: guirnalda arriba y fondo festivo con nieve dorada (por detrás de las tarjetas, nunca sobre las fotos) */
+.navidad #productos { position: relative; isolation: isolate; overflow: hidden; background: radial-gradient(70% 55% at 50% 0%, #FFF6D8 0%, rgb(255 246 216 / 0) 70%), linear-gradient(180deg, #FFFDF6 0%, #FBF2DA 100%); }
+.navidad #productos .productos-head { padding-top: 12px; }
+.navidad #productos::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .6;
+  background-image: radial-gradient(circle, #CFA54C 0 1.4px, transparent 2px), radial-gradient(circle, #E2BC62 0 1px, transparent 1.6px), radial-gradient(circle, #B8892B 0 1.8px, transparent 2.4px);
+  background-size: 140px 160px, 90px 110px, 230px 250px; background-position: 0 0, 40px 60px, 100px 20px;
+}
+@media (prefers-reduced-motion: no-preference) { .navidad #productos::after { animation: nav-nieve 26s linear infinite; } }
+.navidad .producto { background: #fff; box-shadow: 0 12px 30px rgb(138 90 17 / .12), inset 0 0 0 1px rgb(184 137 43 / .28); }
+.navidad .producto .tag-soft { background: var(--tint); }
+/* Cierre: "Esta Navidad," arriba del título y estrellitas que titilan */
+.final .nav-final { margin: 0 auto 10px; font-size: clamp(20px, 2.8vw, 30px); font-weight: 700; letter-spacing: -0.01em; color: #E2BC62; }
+.navidad .final { position: relative; overflow: hidden; isolation: isolate; }
+.navidad .final::before {
+  content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; opacity: .7;
+  background-image: radial-gradient(circle, rgb(252 244 140 / .9) 0 1.2px, transparent 1.9px), radial-gradient(circle, rgb(226 188 98 / .8) 0 1.6px, transparent 2.3px);
+  background-size: 120px 130px, 190px 170px; background-position: 10px 20px, 70px 90px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .navidad .final::before { animation: nav-titilar 3.2s ease-in-out infinite alternate; }
+  @keyframes nav-titilar { from { opacity: .35; } to { opacity: .8; } }
+}
 
 /* ---------- Aparición al hacer scroll ---------- */
 .js .reveal { opacity: 0; transform: translateY(20px); transition: opacity .6s ease, transform .6s ease; }
@@ -815,6 +965,7 @@ section { padding: var(--section-y) 0; }
         <a class="btn" href="https://copasmundiales.empretienda.com.ar/general/copa-del-mundo-tamano-real-version-pintada" target="_blank" rel="noopener noreferrer">Comprar ahora</a>
         <a class="text-link" href="https://www.instagram.com/copasmundiales/" target="_blank" rel="noopener noreferrer">Ver en Instagram</a>
       </div>
+      <p class="nav-llega" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/></svg><span>Llega para Navidad · quedan <strong data-nav="cuenta"></strong></span></p>
     </div>
   </section>
 
@@ -1109,6 +1260,7 @@ section { padding: var(--section-y) 0; }
   <!-- CTA final -->
   <section class="dark final">
     <div class="container reveal">
+      <p class="nav-final" hidden>Esta Navidad,</p>
       <h2 class="display">Levantá la copa</h2>
       <p class="body-lg">Stock limitado. Los pedidos se envían durante diciembre, en orden de reserva.</p>
       <a class="btn btn-butter" href="https://copasmundiales.empretienda.com.ar/general/copa-del-mundo-tamano-real-version-pintada" target="_blank" rel="noopener noreferrer">Comprar ahora — $230.000,00</a>
@@ -1127,39 +1279,51 @@ section { padding: var(--section-y) 0; }
   <a class="whatsapp-float" href="https://api.whatsapp.com/send/?phone=5492234727241&amp;text=Hola%21%20Vi%20la%20web%20de%20Copas%20Mundiales%20y%20quiero%20consultar%20por%20la%20copa.&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer" aria-label="Contactar por WhatsApp">
     <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" fill="#ffffff" aria-hidden="true"><path d="M13.601 2.326A7.854 7.854 0 0 0 7.994 0C3.627 0 .068 3.558.064 7.926c0 1.399.366 2.76 1.057 3.965L0 16l4.204-1.102a7.933 7.933 0 0 0 3.79.965h.004c4.368 0 7.926-3.558 7.93-7.93A7.898 7.898 0 0 0 13.6 2.326zM7.994 14.521a6.573 6.573 0 0 1-3.356-.92l-.24-.144-2.494.654.666-2.433-.156-.251a6.56 6.56 0 0 1-1.007-3.505c0-3.626 2.957-6.584 6.591-6.584a6.56 6.56 0 0 1 4.66 1.931 6.56 6.56 0 0 1 1.928 4.66c-.004 3.639-2.961 6.592-6.592 6.592zm3.615-4.934c-.197-.099-1.17-.578-1.353-.646-.182-.065-.315-.099-.445.099-.133.197-.513.646-.627.775-.114.133-.232.148-.43.05-.197-.1-.836-.308-1.592-.985-.59-.525-.985-1.175-1.103-1.372-.114-.198-.011-.304.088-.403.087-.088.197-.232.296-.346.1-.114.133-.198.198-.33.065-.134.034-.248-.015-.347-.05-.099-.445-1.076-.612-1.47-.16-.389-.323-.335-.445-.34-.114-.007-.247-.007-.379-.007a.729.729 0 0 0-.529.247c-.182.198-.691.677-.691 1.654 0 .977.71 1.916.81 2.049.098.133 1.394 2.132 3.383 2.992.47.205.84.326 1.129.418.475.152.904.129 1.246.078.38-.058 1.171-.48 1.336-.943.164-.464.164-.86.114-.943-.049-.084-.182-.133-.38-.232z"/></svg>
   </a>
-  <!-- Black Friday: pastilla flotante + panel con la entrada que se raspa (todo oculto hasta que el script lo habilita por fecha) -->
+  <!-- Navidad: pastilla flotante + panel "Tu regalo de Navidad" con la caja que se abre (todo oculto hasta que el script lo habilita por fecha) -->
   <button class="bf-pildora" type="button" hidden aria-haspopup="dialog" aria-controls="bf-hoja">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 0 2-2h14a2 2 0 0 0 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 0-2 2H5a2 2 0 0 0-2-2v-2a2 2 0 0 0 0-4z"/><path d="M15 6v2m0 3v2m0 3v2"/></svg>
-    <span class="bf-pildora-texto"><span class="bf-grande">Black Friday</span><span class="bf-chico">Abrí tu entrada</span></span>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>
+    <span class="bf-pildora-texto"><span class="bf-grande">Navidad</span><span class="bf-chico">Abrí tu regalo</span></span>
   </button>
   <div class="bf-fondo" hidden></div>
   <div class="bf-hoja" id="bf-hoja" role="dialog" aria-modal="true" aria-labelledby="bf-titulo" hidden>
+    <span class="nv-nieve" aria-hidden="true"></span>
     <button class="bf-cerrar" type="button" aria-label="Cerrar">&times;</button>
-    <p class="bf-eyebrow">Black Friday · Copas Mundiales</p>
-    <h2 class="bf-titulo" id="bf-titulo">Tu entrada <span>a la final</span></h2>
-    <p class="bf-sub" data-bf="sub">Raspá la entrada y descubrí tu cupón.</p>
-    <div class="bf-ticket">
-      <div class="bf-ticket-main">
-        <p class="bf-ticket-top">Copa del Mundo · Black Friday</p>
-        <p class="bf-ticket-off"><span data-bf="pct">15</span>%<small> OFF</small></p>
-        <div class="bf-raspar">
-          <p class="bf-codigo" data-bf="codigo">COPAS15</p>
-          <canvas class="bf-lienzo" aria-hidden="true"></canvas>
+    <p class="bf-eyebrow">Navidad · Copas Mundiales</p>
+    <h2 class="bf-titulo" id="bf-titulo">Tu regalo<br><span>de Navidad</span></h2>
+    <p class="bf-sub" data-bf="sub">Tocá la caja para abrir tu regalo.</p>
+    <div class="nv-escena">
+      <button class="nv-caja" type="button" aria-label="Abrir el regalo">
+        <span class="nv-tapa"><span class="nv-lazos"><b></b><b></b></span><span class="nv-tapa-cara"></span></span>
+        <span class="nv-frente"></span>
+      </button>
+      <div class="nv-tarjeta">
+        <div class="nv-tarjeta-in">
+          <p class="nv-tarjeta-top">Copa del Mundo</p>
+          <p class="nv-tarjeta-off"><span data-bf="pct">15</span>%<small>OFF</small></p>
+          <button class="bf-codigo" type="button" data-bf="codigo" aria-label="Copiar código">NAVIDAD15</button>
+          <p class="nv-tarjeta-pie" data-bf="vence">Válido hasta el jueves 10/12 a las 23:59</p>
         </div>
-        <p class="bf-ticket-pie" data-bf="vence">Válido hasta el lunes 30/11 a las 23:59</p>
       </div>
-      <div class="bf-ticket-talon" aria-hidden="true"><span>Platea VIP</span><span class="bf-barras"></span><span>Fila 1 · Asiento 10</span></div>
     </div>
-    <button class="bf-mostrar" type="button">Mostrar el cupón sin raspar</button>
+    <div class="nv-botones nv-abrir-fila">
+      <button class="nv-btn-oro nv-abrir" type="button">Abrir mi regalo</button>
+    </div>
     <div class="bf-acciones" hidden>
-      <div class="actions">
-        <button class="btn bf-copiar" type="button">Copiar código</button>
-        <a class="btn btn-outline" href="https://copasmundiales.empretienda.com.ar/" target="_blank" rel="noopener noreferrer">Ir a la tienda</a>
+      <div class="nv-botones">
+        <button class="nv-btn-oro bf-copiar" type="button">Copiar código</button>
+        <a class="nv-btn-borde" href="https://copasmundiales.empretienda.com.ar/" target="_blank" rel="noopener noreferrer">Ir a la tienda</a>
       </div>
-      <p class="bf-ayuda">Pegá el código al pagar en la tienda. Si comprás por WhatsApp, mencionalo en el mensaje.</p>
+      <p class="bf-ayuda">Pegá el código al pagar. Si comprás por WhatsApp, mencionalo en el mensaje.</p>
     </div>
-    <p class="bf-cuenta" data-bf="cuenta" aria-live="off"></p>
+    <div class="nv-reloj">
+      <p class="nv-reloj-tit">Termina en</p>
+      <div class="bf-cuenta" data-bf="cuenta" aria-live="off">
+        <span><b data-u="d">–</b><small>días</small></span><span><b data-u="h">–</b><small>hs</small></span><span><b data-u="m">–</b><small>min</small></span><span><b data-u="s">–</b><small>seg</small></span>
+      </div>
+      <p class="bf-llega" data-bf="llega" hidden>Comprando hasta el jueves 10/12, llega para Navidad.</p>
+    </div>
   </div>
+
   <div class="intl-note" id="intl-note" role="note" hidden>
     <a class="intl-note-link" href="https://api.whatsapp.com/send/?phone=5492234727241&amp;type=phone_number&amp;app_absent=0" target="_blank" rel="noopener noreferrer">
       <strong class="intl-note-title"></strong>
@@ -1210,119 +1374,171 @@ section { padding: var(--section-y) 0; }
   items.forEach(function (el) { io.observe(el); });
 })();
 </script>
-<!-- Black Friday: se prende y se apaga solo según las fechas (hora de Argentina). Para cambiar descuento, código o fechas, editar BF. -->
+<!-- Navidad: caja de regalo con el cupón + decoración. Se prende y se apaga solo según las fechas (hora de Argentina).
+     Para cambiar descuento, código o fechas, editar PROMO. Fuera de fecha la página queda como el resto del año. -->
 <script>
 (function () {
-  var BF = {
-    adelantoDesde: "2026-11-24T00:00:00-03:00", // desde acá se ve el adelanto ("se abre el viernes")
-    desde: "2026-11-25T00:00:00-03:00",         // se puede raspar el cupón
-    hasta: "2026-11-30T23:59:59-03:00",         // después de esto desaparece todo
-    descuento: 15,                               // % del cupón (confirmado por Fernando: código COPAS15)
-    codigos: { web: "COPAS15", anuncios: "COPAS15" } // un código por canal para medir en Empretienda (pueden ser iguales)
+  var PROMO = {
+    desde: "2026-12-02T00:00:00-03:00",      // arranca la decoración y se puede abrir el regalo
+    llegaHasta: "2026-12-10T23:59:59-03:00", // comprando hasta acá llega para Navidad (dato de Fernando)
+    hasta: "2026-12-10T23:59:59-03:00",      // termina el cupón (Fernando: hasta el 10/12 a las 23:59, igual que el corte de envíos)
+    decoHasta: "2026-12-25T23:59:59-03:00",  // termina la decoración: después todo vuelve a la normalidad
+    descuento: 15,                            // % del cupón (confirmado por Fernando)
+    codigos: { web: "NAVIDAD15", anuncios: "NAVIDAD15" } // confirmado por Fernando el 2/12 (creado en Empretienda)
   };
-  var pildora = document.querySelector(".bf-pildora"), hoja = document.getElementById("bf-hoja"), fondo = document.querySelector(".bf-fondo");
-  if (!pildora || !hoja || !fondo) return;
   var guardar = function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} };
   var leer = function (k) { try { return localStorage.getItem(k); } catch (e) { return null; } };
   var calma = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   var q = new URLSearchParams(location.search);
-  // Vista previa solo en la PC de pruebas: ?black=antes | vivo | nada (y ?black=vivo&reset=1 borra lo guardado)
+  // Vista previa solo en la PC de pruebas: ?fecha=2026-12-15 (o 2026-12-15T23:59) simula ese día,
+  // ?navidad=nada muestra la página normal y &reset=1 borra lo guardado en el navegador
   var local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
-  if (local && q.get("reset")) ["bf-revelado", "bf-cerrado", "bf-canal"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
-  function modoActual() {
-    if (local && q.get("black")) return q.get("black");
-    var t = Date.now();
-    if (t < Date.parse(BF.adelantoDesde) || t > Date.parse(BF.hasta)) return "nada";
-    return t < Date.parse(BF.desde) ? "antes" : "vivo";
+  if (local && q.get("reset")) ["nav-revelado", "nav-cerrado", "nav-canal"].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+  var corrimiento = 0;
+  if (local && q.get("fecha")) {
+    var f = q.get("fecha"), tf = Date.parse(f.length > 10 ? f + ":00-03:00" : f + "T12:00:00-03:00");
+    if (!isNaN(tf)) corrimiento = tf - Date.now();
   }
-  var modo = modoActual();
-  if (modo === "nada") return;
+  var ahora = function () { return Date.now() + corrimiento; };
+  var T = { desde: Date.parse(PROMO.desde), llega: Date.parse(PROMO.llegaHasta), hasta: Date.parse(PROMO.hasta), deco: Date.parse(PROMO.decoHasta) };
+  var t0 = ahora();
+  if ((local && q.get("navidad") === "nada") || t0 < T.desde || t0 > T.deco) return;
+  var cupon = t0 <= T.hasta, llega = t0 <= T.llega;
+  var proximo = [T.llega, T.hasta, T.deco].filter(function (x) { return x >= t0; })[0];
+  document.documentElement.classList.add("navidad");
 
-  // Canal: quien llega desde un anuncio de Meta (fbclid o utm de facebook/instagram) recibe el código de anuncios
-  var canal = leer("bf-canal");
-  if (!canal) { canal = (q.get("fbclid") || /facebook|instagram|^ig$|^fb$|meta/i.test(q.get("utm_source") || "")) ? "anuncios" : "web"; guardar("bf-canal", canal); }
-  var codigo = BF.codigos[canal] || BF.codigos.web;
-  var revelado = leer("bf-revelado") === codigo;
-  var $ = function (sel) { return hoja.querySelector(sel); };
-  $("[data-bf=codigo]").textContent = codigo;
-  $("[data-bf=pct]").textContent = BF.descuento;
-  var lienzo = $(".bf-lienzo"), botonMostrar = $(".bf-mostrar"), acciones = $(".bf-acciones"), cuenta = $("[data-bf=cuenta]");
-  var grande = pildora.querySelector(".bf-grande"), chico = pildora.querySelector(".bf-chico");
+  // ---- Textos de temporada (los de siempre quedan en el HTML para el resto del año)
+  var poner = function (sel, html) { var el = document.querySelector(sel); if (el) el.innerHTML = html; };
+  poner("#productos .productos-head .tag", "Regalos de Navidad");
+  poner("#productos .productos-head h2", 'Regalá <span class="gold">la copa</span>');
+  poner("#productos .productos-head .muted", "La réplica tamaño real o la mini para el amigo invisible. Las dos pintadas a mano en oro.");
+  var finalNav = document.querySelector(".nav-final"); if (finalNav) finalNav.hidden = false;
+
+  // ---- Árboles de Navidad a los costados de la portada (se ve la mitad de cada uno, de fondo, detrás del texto).
+  // Dibujo en media/navidad-arbol.svg (lo genera copas-herramientas/navidad/generar-arbol.js); adornos: mini copas y el logo. Se arman acá para no cargar nada el resto del año.
+  var portada = document.querySelector(".hero");
+  if (portada) {
+    // Dos versiones: "pc" (ancha, 4 pisos) y "cel" (alta y finita, 7 pisos, ocupa toda la altura de la portada).
+    // Adornos: [x, y] dentro del dibujo (x de 0 a 200, y de 0 al alto), del lado que se ve. La imagen que no se usa no se descarga (lazy + oculta).
+    var VERSIONES = {
+      pc: { src: "media/navidad-arbol.svg", alto: 300, copas: [[124, 104], [108, 150], [150, 186], [134, 232]], logos: [[112, 66], [140, 148], [118, 196], [164, 238]] },
+      cel: { src: "media/navidad-arbol-alto.svg", alto: 840, copas: [[113, 189], [120, 389], [106, 533], [127, 589], [108, 733]], logos: [[117, 289], [105, 433], [124, 489], [107, 633], [130, 689]] }
+    };
+    var logo = (document.querySelector(".brand img, header img") || {}).src;
+    var arboles = document.createElement("div"); arboles.className = "nav-arboles"; arboles.setAttribute("aria-hidden", "true");
+    Object.keys(VERSIONES).forEach(function (v) {
+      var V = VERSIONES[v];
+      ["izq", "der"].forEach(function (lado) {
+        var a = document.createElement("div"); a.className = "nav-arbol nav-arbol-" + v + " nav-arbol-" + lado;
+        var dibujo = document.createElement("img"); dibujo.className = "nav-arbol-img"; dibujo.src = V.src; dibujo.alt = ""; dibujo.loading = "lazy"; dibujo.decoding = "async"; a.appendChild(dibujo);
+        var poner = function (lista, clase, src) {
+          lista.forEach(function (p, i) {
+            var x = lado === "izq" ? p[0] : 200 - p[0], el = document.createElement("span");
+            el.className = "nav-adorno " + clase; el.style.left = x / 2 + "%"; el.style.top = (p[1] / V.alto * 100).toFixed(2) + "%"; el.style.animationDelay = -(i * 1.7) + "s";
+            var im = document.createElement("img"); im.src = src; im.alt = ""; im.loading = "lazy"; im.decoding = "async"; el.appendChild(im);
+            if (clase === "nav-adorno-logo") el.appendChild(document.createElement("i")); // brillo de bola
+            a.appendChild(el);
+          });
+        };
+        poner(V.copas, "nav-adorno-copa", "media/navidad-mini-copa.webp");
+        if (logo) poner(V.logos, "nav-adorno-logo", logo);
+        arboles.appendChild(a);
+      });
+    });
+    portada.appendChild(arboles);
+  }
 
   // ---- Cuenta regresiva
   function falta(ms) { var s = Math.max(0, Math.floor(ms / 1000)), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), x = s % 60;
     var dd = function (n) { return (n < 10 ? "0" : "") + n; }; return (d ? d + " d " : "") + dd(h) + ":" + dd(m) + ":" + dd(x); }
-  function tic() {
-    var fin = modo === "antes" ? Date.parse(BF.desde) : Date.parse(BF.hasta), ms = fin - Date.now();
-    if (!local && ms <= 0) { location.reload(); return; }
-    cuenta.textContent = (modo === "antes" ? "Se abre en " : "Termina en ") + falta(ms);
-    if (modo === "vivo" && revelado) chico.textContent = codigo + " · termina en " + falta(ms).replace(/:\d\d$/, "");
+  var chip = document.querySelector(".nav-llega"), chipCuenta = chip && chip.querySelector("[data-nav=cuenta]");
+  if (chip && llega) chip.hidden = false;
+
+  // ---- Franja de arriba: hasta el 10/12 avisa que llega para Navidad; después, el cupón; el 25/12, saludo
+  var franja = document.querySelector(".announce");
+  function pintarFranja(abrirCupon) {
+    if (!franja) return;
+    franja.textContent = "";
+    if (llega) { franja.textContent = "Llega para Navidad comprando hasta el 10/12"; return; }
+    if (!cupon) { franja.textContent = "Feliz Navidad. Gracias por elegirnos"; return; }
+    var b = document.createElement("button"); b.type = "button"; b.className = "bf-anuncio";
+    b.textContent = "Navidad: abrí tu regalo y ganá " + PROMO.descuento + "% OFF";
+    b.addEventListener("click", abrirCupon); franja.appendChild(b);
   }
 
-  // ---- Estado visual
+  var pildora = document.querySelector(".bf-pildora"), hoja = document.getElementById("bf-hoja"), fondo = document.querySelector(".bf-fondo");
+  var tic = function () {
+    var t = ahora();
+    if (proximo && t > proximo) { if (!local) location.reload(); return; } // cambió de etapa: se rearma la página
+    if (chipCuenta && llega) chipCuenta.textContent = falta(T.llega - t);
+    if (cupon && cuenta) {
+      var r = Math.max(0, Math.floor((T.hasta - t) / 1000)), dd = function (n) { return (n < 10 ? "0" : "") + n; };
+      var u = { d: Math.floor(r / 86400), h: Math.floor(r % 86400 / 3600), m: Math.floor(r % 3600 / 60), s: r % 60 };
+      Object.keys(u).forEach(function (k) { var el = cuenta.querySelector("[data-u=" + k + "]"); if (el) el.textContent = dd(u[k]); });
+      if (revelado) chico.textContent = codigo + " · termina en " + falta(T.hasta - t).replace(/:\d\d$/, "");
+    }
+  };
+  if (!cupon || !pildora || !hoja || !fondo) { pintarFranja(); tic(); setInterval(tic, 1000); return; }
+
+  // ======== Cupón ========
+  // Letra de los títulos del panel (Archivo Black): se carga solo mientras dura el cupón
+  var fuente = document.createElement("link"); fuente.rel = "stylesheet"; fuente.href = "https://fonts.googleapis.com/css2?family=Archivo+Black&display=swap"; document.head.appendChild(fuente);
+  // Canal: quien llega desde un anuncio de Meta (fbclid o utm de facebook/instagram) recibe el código de anuncios
+  var canal = leer("nav-canal");
+  if (!canal) { canal = (q.get("fbclid") || /facebook|instagram|^ig$|^fb$|meta/i.test(q.get("utm_source") || "")) ? "anuncios" : "web"; guardar("nav-canal", canal); }
+  var codigo = PROMO.codigos[canal] || PROMO.codigos.web;
+  var revelado = leer("nav-revelado") === codigo;
+  var $ = function (sel) { return hoja.querySelector(sel); };
+  $("[data-bf=codigo]").textContent = codigo;
+  $("[data-bf=pct]").textContent = PROMO.descuento;
+  $("[data-bf=llega]").hidden = !llega;
+  var acciones = $(".bf-acciones"), cuenta = $("[data-bf=cuenta]");
+  var grande = pildora.querySelector(".bf-grande"), chico = pildora.querySelector(".bf-chico");
+  var escena = $(".nv-escena"), botonAbrir = $(".nv-abrir"), filaAbrir = $(".nv-abrir-fila");
+  // Nieve dorada del panel: 28 puntitos con distinta velocidad
+  var nieve = $(".nv-nieve");
+  for (var i = 0; i < 28; i++) { var copo = document.createElement("i"); copo.style.left = (i * 37) % 100 + "%"; copo.style.animationDuration = (8 + i % 7) + "s"; copo.style.animationDelay = -(i * 1.3) + "s"; nieve.appendChild(copo); }
+
+  // ---- Estado visual (si ya lo abrió antes, la caja aparece abierta, sin animación)
   function pintarEstado() {
-    if (modo === "antes") {
-      grande.textContent = "Black Friday"; chico.textContent = "Se abre el viernes";
-      $("[data-bf=sub]").textContent = "El viernes 27 se habilita tu entrada con " + BF.descuento + "% OFF. Volvé a rasparla.";
-      botonMostrar.hidden = true; acciones.hidden = true;
-    } else if (revelado) {
-      grande.textContent = "Tu cupón " + BF.descuento + "% OFF"; chico.textContent = codigo;
-      $("[data-bf=sub]").textContent = "Este es tu cupón de Black Friday.";
-      lienzo.classList.add("fuera"); botonMostrar.hidden = true; acciones.hidden = false;
+    if (revelado) {
+      grande.textContent = "Tu cupón " + PROMO.descuento + "% OFF"; chico.textContent = codigo;
+      $("[data-bf=sub]").textContent = "¡Sorpresa! Este es tu cupón.";
+      escena.classList.add("abierta"); filaAbrir.hidden = true; acciones.hidden = false;
     } else {
-      grande.textContent = "Black Friday · " + BF.descuento + "% OFF"; chico.textContent = "Abrí tu entrada";
-      botonMostrar.hidden = false; acciones.hidden = true;
+      grande.textContent = "Navidad · " + PROMO.descuento + "% OFF"; chico.textContent = "Abrí tu regalo";
+      filaAbrir.hidden = false; acciones.hidden = true;
     }
   }
 
-  // ---- La capa dorada para raspar
-  var ctx = lienzo.getContext("2d"), raspando = false, ult = null, trazos = 0;
-  function pintarCapa() {
-    var r = lienzo.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
-    if (!r.width) return;
-    lienzo.width = Math.round(r.width * dpr); lienzo.height = Math.round(r.height * dpr);
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = "source-over";
-    var gr = ctx.createLinearGradient(0, 0, r.width, r.height);
-    gr.addColorStop(0, "#B8892B"); gr.addColorStop(0.35, "#F2D98A"); gr.addColorStop(0.55, "#CFA54C"); gr.addColorStop(0.8, "#F0D488"); gr.addColorStop(1, "#A8761C");
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, r.width, r.height);
-    ctx.globalAlpha = 0.12; ctx.fillStyle = "#fff";
-    for (var x = -r.height; x < r.width; x += 9) { ctx.beginPath(); ctx.moveTo(x, r.height); ctx.lineTo(x + r.height, 0); ctx.lineTo(x + r.height + 3, 0); ctx.lineTo(x + 3, r.height); ctx.fill(); }
-    ctx.globalAlpha = 1; ctx.fillStyle = "#6E4A0E"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = "800 14px Inter, system-ui, sans-serif";
-    ctx.fillText(modo === "antes" ? "SE ABRE EL VIERNES 27" : "RASPÁ ACÁ", r.width / 2, r.height / 2);
-    lienzo.style.cursor = modo === "antes" ? "default" : "grab";
-  }
-  function punto(e) { var r = lienzo.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
-  function borrar(a, b) { ctx.globalCompositeOperation = "destination-out"; ctx.lineWidth = 34; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
-  function cuantoBorrado() { var d = ctx.getImageData(0, 0, lienzo.width, lienzo.height).data, vacios = 0, total = 0; for (var i = 3; i < d.length; i += 32) { total++; if (d[i] < 40) vacios++; } return vacios / total; }
-  lienzo.addEventListener("pointerdown", function (e) { if (modo !== "vivo" || revelado) return; raspando = true; ult = punto(e); try { lienzo.setPointerCapture(e.pointerId); } catch (_) {} borrar(ult, { x: ult.x + 0.1, y: ult.y }); });
-  lienzo.addEventListener("pointermove", function (e) { if (!raspando) return; var p = punto(e); borrar(ult, p); ult = p; if (++trazos % 6 === 0 && cuantoBorrado() > 0.5) revelar(); });
-  ["pointerup", "pointercancel"].forEach(function (t) { lienzo.addEventListener(t, function () { raspando = false; if (!revelado && cuantoBorrado() > 0.5) revelar(); }); });
-
-  // ---- Revelar, copiar
+  // ---- La caja de regalo: al tocarla (o el botón) vuela la tapa con el moño y aparece la tarjeta con el cupón
   function revelar() {
-    if (revelado) return; revelado = true; raspando = false; guardar("bf-revelado", codigo);
+    if (revelado) return; revelado = true; guardar("nav-revelado", codigo);
+    escena.classList.add("anima");
     pintarEstado(); tic(); marcarPrecios(); ajustarWhatsApp();
-    if (typeof fbq === "function") fbq("track", "Lead", { content_name: "Cupón Black Friday", content_category: canal });
+    if (typeof fbq === "function") fbq("track", "Lead", { content_name: "Cupón Navidad", content_category: canal });
   }
-  botonMostrar.addEventListener("click", revelar);
-  $(".bf-copiar").addEventListener("click", function () {
-    var boton = this, listo = function () { boton.textContent = "¡Copiado!"; setTimeout(function () { boton.textContent = "Copiar código"; }, 1800); };
+  $(".nv-caja").addEventListener("click", revelar);
+  botonAbrir.addEventListener("click", revelar);
+  function copiar() {
+    var boton = $(".bf-copiar"), listo = function () { boton.textContent = "¡Copiado! ✓"; setTimeout(function () { boton.textContent = "Copiar código"; }, 2000); };
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(codigo).then(listo, copiarViejo); else copiarViejo();
     function copiarViejo() { var t = document.createElement("textarea"); t.value = codigo; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0"; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); listo(); } catch (e) {} t.remove(); }
     if (typeof fbq === "function") fbq("trackCustom", "CuponCopiado", { codigo: codigo, canal: canal });
-  });
+  }
+  $(".bf-copiar").addEventListener("click", copiar);
+  $(".bf-codigo").addEventListener("click", copiar); // tocar el código en la tarjeta también lo copia
 
   // ---- Abrir y cerrar el panel
   var ultimoFoco = null, autoCancelado = false; // si el panel ya se abrió (a mano o solo), no se vuelve a abrir solo
   function abrir() {
     autoCancelado = true; ultimoFoco = document.activeElement; fondo.hidden = false; hoja.hidden = false; document.documentElement.classList.add("bf-abierto");
-    requestAnimationFrame(function () { fondo.classList.add("on"); hoja.classList.add("on"); if (!revelado) pintarCapa(); });
+    requestAnimationFrame(function () { fondo.classList.add("on"); hoja.classList.add("on"); });
     $(".bf-cerrar").focus({ preventScroll: true });
   }
   function cerrar() {
     fondo.classList.remove("on"); hoja.classList.remove("on"); document.documentElement.classList.remove("bf-abierto");
-    guardar("bf-cerrado", String(Date.now()));
+    guardar("nav-cerrado", String(Date.now()));
     setTimeout(function () { fondo.hidden = true; hoja.hidden = true; }, calma ? 0 : 380);
     if (ultimoFoco && ultimoFoco.focus) ultimoFoco.focus({ preventScroll: true });
   }
@@ -1330,37 +1546,34 @@ section { padding: var(--section-y) 0; }
   $(".bf-cerrar").addEventListener("click", cerrar);
   fondo.addEventListener("click", cerrar);
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !hoja.hidden) cerrar(); });
-
-  // ---- Franja de arriba
-  var franja = document.querySelector(".announce");
-  if (franja) {
-    franja.textContent = "";
-    var b = document.createElement("button"); b.type = "button"; b.className = "bf-anuncio";
-    b.textContent = modo === "antes" ? "Black Friday este viernes: " + BF.descuento + "% OFF con tu entrada" : "BLACK FRIDAY · Raspá tu entrada y ganá " + BF.descuento + "% OFF";
-    b.addEventListener("click", abrir); franja.appendChild(b);
-  }
+  pintarFranja(abrir);
 
   // ---- Precio con cupón en los recuadros de precio (calculado del precio de lista que ya actualiza el sync)
   var plata = function (n) { return "$" + n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); };
   var numero = function (t) { return parseFloat(String(t).replace(/[^0-9,]/g, "").replace(",", ".")); };
   function marcarPrecios() {
-    if (modo !== "vivo") return;
     document.querySelectorAll(".bf-fila, .bf-precio").forEach(function (x) { x.remove(); });
-    var accion = function () { var x = document.createElement("button"); x.type = "button"; x.textContent = "Sacá tu cupón"; x.addEventListener("click", abrir); return x; };
+    // Botón con forma de cupón (borde punteado + regalito) que abre el panel del regalo
+    var accion = function () {
+      var x = document.createElement("button"); x.type = "button"; x.className = "nv-cupon-btn";
+      x.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg>';
+      x.appendChild(document.createTextNode("Abrí tu regalo: " + PROMO.descuento + "% OFF"));
+      x.addEventListener("click", abrir); return x;
+    };
     document.querySelectorAll(".price-sheet").forEach(function (hojaPrecios) {
       var lista = hojaPrecios.querySelector(".price-row strong"); if (!lista) return;
       var fila = document.createElement("div"); fila.className = "price-row bf-fila";
-      var et = document.createElement("span"); et.textContent = "Con cupón Black Friday (" + BF.descuento + "% OFF)";
-      var pr = document.createElement("strong"); pr.textContent = plata(numero(lista.textContent) * (1 - BF.descuento / 100));
+      var et = document.createElement("span"); et.textContent = "Con cupón de Navidad (" + PROMO.descuento + "% OFF)";
+      var pr = document.createElement("strong"); pr.textContent = plata(numero(lista.textContent) * (1 - PROMO.descuento / 100));
       fila.appendChild(et); fila.appendChild(pr); hojaPrecios.appendChild(fila);
       if (!revelado) { var f2 = document.createElement("p"); f2.className = "bf-precio bf-precio-aparte"; f2.appendChild(accion()); hojaPrecios.appendChild(f2); }
     });
     document.querySelectorAll(".mini-prices").forEach(function (caja) {
       var lista = caja.querySelector(".list"); if (!lista) return;
       var p = document.createElement("span"); p.className = "bf-precio";
-      p.textContent = "Con cupón Black Friday: " + plata(numero(lista.textContent) * (1 - BF.descuento / 100)) + (revelado ? "" : " · ");
-      if (!revelado) p.appendChild(accion());
+      p.textContent = "Con cupón de Navidad: " + plata(numero(lista.textContent) * (1 - PROMO.descuento / 100));
       caja.appendChild(p);
+      if (!revelado) { var b = document.createElement("span"); b.className = "bf-precio bf-precio-aparte"; b.appendChild(accion()); caja.appendChild(b); }
     });
   }
 
@@ -1379,11 +1592,10 @@ section { padding: var(--section-y) 0; }
 
   pintarEstado(); tic(); setInterval(tic, 1000); marcarPrecios(); ajustarWhatsApp();
   pildora.hidden = false;
-  window.addEventListener("resize", function () { if (!hoja.hidden && !revelado) pintarCapa(); });
 
   // ---- Se abre solo una vez: al bajar un tercio de la página o a los 15 s (si no lo cerró en las últimas 24 h)
-  var cerrado = Number(leer("bf-cerrado") || 0);
-  if (modo === "vivo" && !revelado && Date.now() - cerrado > 864e5) {
+  var cerrado = Number(leer("nav-cerrado") || 0);
+  if (!revelado && Date.now() - cerrado > 864e5) {
     var hecho = false, auto = function () { if (hecho || autoCancelado || revelado || !hoja.hidden) return; hecho = true; window.removeEventListener("scroll", alBajar); abrir(); };
     var alBajar = function () { if (window.scrollY > (document.documentElement.scrollHeight - innerHeight) * 0.3) auto(); };
     window.addEventListener("scroll", alBajar, { passive: true }); setTimeout(auto, 15000);
