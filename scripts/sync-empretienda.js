@@ -31,8 +31,8 @@ function precioParaJsonLd(precio) {
 }
 
 // Precios de una página de producto: el primero es el de lista; el que sigue a "cuotas sin interés de" es la
-// cuota; cualquier otro es el precio con transferencia. Desde el 2/12/2026 Empretienda no muestra precio con
-// transferencia (Fernando sacó el 10% OFF): si vuelve a aparecer, el control final avisa que la página no lo muestra.
+// cuota; cualquier otro es el precio con transferencia. Es opcional: del 2/12 al 12/12/2026 Empretienda no mostró el
+// 10% OFF con transferencia; si desaparece se saltea, y si vuelve el control avisa cuando la página no lo muestra.
 function leerPrecios(pagina) {
   const precios = pagina.match(PRICE_RE) || [];
   const texto = pagina.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ");
